@@ -731,6 +731,37 @@ fun SiriWaves(phase: Phase, level: Float, modifier: Modifier = Modifier) {
  */
 @Composable
 fun IdleOrb(size: Dp, activeTasks: Int, attention: Boolean) {
+    val hakimiOn by JarvisPreferences.hakimiAvatar.state.collectAsState()
+    if (!hakimiOn) {
+        Canvas(Modifier.size(size)) {
+            val c = Offset(this.size.width / 2, this.size.height / 2)
+            val r = this.size.minDimension / 2
+            drawCircle(Color.Black.copy(alpha = 0.28f), radius = r, center = c.copy(y = c.y + r * 0.08f))
+            drawCircle(Brush.radialGradient(listOf(Color(0xF0182640), Color(0xF00A0F1C)), c, r), radius = r * 0.96f, center = c)
+            drawCircle(Cyan.copy(alpha = 0.5f), radius = r * 0.92f, center = c, style = Stroke(width = r * 0.06f))
+            drawJarvisBot(c, r * 1.32f, Cyan)
+            if (activeTasks > 0) {
+                val sweep = (360f / activeTasks.coerceAtMost(4)) - 14f
+                for (i in 0 until activeTasks.coerceAtMost(4)) {
+                    drawArc(
+                        Violet, startAngle = -90f + i * (sweep + 14f) + 7f, sweepAngle = sweep, useCenter = false,
+                        topLeft = Offset(c.x - r * 0.92f, c.y - r * 0.92f), size = Size(r * 1.84f, r * 1.84f), style = Stroke(width = r * 0.1f, cap = StrokeCap.Round)
+                    )
+                }
+            }
+            if (attention) {
+                drawCircle(Color(0xFF0A0F1C), radius = r * 0.27f, center = Offset(c.x + r * 0.7f, c.y - r * 0.7f))
+                drawCircle(Amber, radius = r * 0.2f, center = Offset(c.x + r * 0.7f, c.y - r * 0.7f))
+            }
+        }
+        return
+    }
+    val mood = when {
+        attention -> HakimiMood.ATTENTION
+        activeTasks > 0 -> HakimiMood.THINKING
+        else -> HakimiMood.IDLE
+    }
+    val painter = rememberHakimiPainter(mood)
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val c = Offset(this.size.width / 2, this.size.height / 2)
@@ -739,7 +770,7 @@ fun IdleOrb(size: Dp, activeTasks: Int, attention: Boolean) {
             drawCircle(Brush.radialGradient(listOf(Color(0xF02B1D4A), Color(0xF0120C24)), c, r), radius = r * 0.96f, center = c)
         }
         Image(
-            painter = painterResource(R.drawable.jarvis_hakimi_avatar),
+            painter = painter,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.size(size * 0.88f).clip(CircleShape)
@@ -793,6 +824,43 @@ fun JarvisOrb(phase: Phase, level: Float, size: Dp) {
     val glance by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "glance")
     val smooth by animateFloatAsState(level, tween(90), label = "level")
     val color = accentOf(phase)
+    val hakimiOn by JarvisPreferences.hakimiAvatar.state.collectAsState()
+    if (!hakimiOn) {
+        Canvas(Modifier.size(size)) {
+            val c = Offset(this.size.width / 2, this.size.height / 2)
+            val r = this.size.minDimension / 2
+            val grow = when (phase) {
+                Phase.LISTENING, Phase.SPEAKING -> 1f + smooth * 0.35f
+                else -> breathe
+            }
+            drawCircle(Color(0xE60A0F1C), radius = r, center = c)
+            for (i in 1..3) {
+                drawCircle(color.copy(alpha = (0.2f - i * 0.05f).coerceAtLeast(0.03f)), radius = (r * (0.62f + i * 0.12f) * grow).coerceAtMost(r), center = c)
+            }
+            drawCircle(color.copy(alpha = 0.55f), radius = r * 0.93f, center = c, style = Stroke(width = r * 0.05f))
+            drawJarvisBot(
+                c, r * 1.3f, color,
+                lookX = if (phase == Phase.THINKING) glance else 0f,
+                mouth = if (phase == Phase.SPEAKING) smooth else 0f,
+                eyeGrow = if (phase == Phase.LISTENING) 1f + smooth * 0.35f else 1f
+            )
+            if (phase == Phase.THINKING) {
+                drawArc(
+                    Color.White.copy(alpha = 0.9f), startAngle = spin, sweepAngle = 110f, useCenter = false,
+                    topLeft = Offset(c.x - r * 0.86f, c.y - r * 0.86f), size = Size(r * 1.72f, r * 1.72f),
+                    style = Stroke(width = r * 0.07f, cap = StrokeCap.Round)
+                )
+            }
+        }
+        return
+    }
+    val mood = when (phase) {
+        Phase.THINKING -> HakimiMood.THINKING
+        Phase.SPEAKING -> HakimiMood.SPEAKING
+        Phase.LISTENING -> HakimiMood.ATTENTION
+        else -> HakimiMood.IDLE
+    }
+    val painter = rememberHakimiPainter(mood)
     val avatarScale = when (phase) {
         Phase.LISTENING, Phase.SPEAKING -> 1f + smooth * 0.12f
         else -> 0.96f + (breathe - 0.92f) * 0.5f
@@ -812,7 +880,7 @@ fun JarvisOrb(phase: Phase, level: Float, size: Dp) {
             drawCircle(color.copy(alpha = 0.65f), radius = r * 0.93f, center = c, style = Stroke(width = r * 0.05f))
         }
         Image(
-            painter = painterResource(R.drawable.jarvis_hakimi_avatar),
+            painter = painter,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.size(size * 0.80f).scale(avatarScale).clip(CircleShape)

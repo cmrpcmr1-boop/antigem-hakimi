@@ -615,6 +615,12 @@ fun JarvisSettingsSectionPage(page: JarvisSettingsPage, cardBg: Color, cardBorde
                     JHint(L.jarvis.settings.dragTheOrbAnywhereItRests)
                     val style by P.orbStyle.state.collectAsState()
                     JChips(listOf("floating" to L.jarvis.settings.floatingCard, "fullscreen" to L.jarvis.settings.fullScreen), style) { P.orbStyle.set(it) }
+                    val hakimiOn by P.hakimiAvatar.state.collectAsState()
+                    JSwitch(
+                        "哈基米自定义头像 (Hakimi Avatar)",
+                        "读取 /sdcard/HakimiAvatar/{idle,thinking,speaking,attention,banner}.png；关闭即恢复默认机器人图标",
+                        hakimiOn
+                    ) { P.hakimiAvatar.set(it) }
                     // Floating Jarvis: the orb over other apps ("Display over other apps", checked again when the page comes back)
                     val floating by P.floating.state.collectAsState()
                     var canDraw by remember { mutableStateOf(android.provider.Settings.canDrawOverlays(context)) }

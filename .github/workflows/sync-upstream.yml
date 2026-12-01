@@ -1,0 +1,33 @@
+name: Sync Upstream SantoshKurmi/antigem
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch and merge upstream standalone
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/SantoshKurmi/antigem.git
+          git fetch upstream standalone --depth=50
+          # Merge upstream while keeping our custom Hakimi files if conflicts arise
+          git merge --allow-unrelated-histories -X ours upstream/standalone -m "chore: sync upstream SantoshKurmi/antigem" || {
+            echo "Conflict detected; preserving local Hakimi customizations..."
+            git checkout --ours .github/ app/src/debug/res/values/strings.xml app/src/main/res/drawable-nodpi/ app/src/main/java/ai/antigem/ui/jarvis/JarvisAvatarProvider.kt app/src/main/java/ai/antigem/ui/jarvis/JarvisBot.kt app/src/main/java/ai/antigem/ui/jarvis/JarvisOverlay.kt || true
+            git rm -f .github/workflows/release.yml .github/workflows/website.yml 2>/dev/null || true
+            git add -A
+            git commit -m "chore: sync upstream SantoshKurmi/antigem (resolved)"
+          }
+          git push origin main

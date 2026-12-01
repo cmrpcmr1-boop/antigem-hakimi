@@ -13,7 +13,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import ai.antigem.data.jarvis.JarvisPreferences
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -100,16 +102,36 @@ fun DrawScope.drawJarvisBot(
     }
 }
 
-/** The Jarvis mark for lists, headers and cards: Hakimi Gemini avatar. */
+/** The Jarvis mark for lists, headers and cards: Hakimi Gemini avatar (or default robot when switched off). */
 @Composable
 fun JarvisBotIcon(size: Dp, color: Color = Cyan, modifier: Modifier = Modifier, animated: Boolean = false, visor: Color = Color(0xFF07101C)) {
+    val hakimiOn by JarvisPreferences.hakimiAvatar.state.collectAsState()
+    if (!hakimiOn) {
+        if (!animated) {
+            Canvas(modifier.size(size)) { drawJarvisBot(Offset(this.size.width / 2, this.size.height / 2), this.size.minDimension, color, visor = visor) }
+            return
+        }
+        val t = rememberInfiniteTransition(label = "bot")
+        val blink by t.animateFloat(
+            1f, 1f,
+            infiniteRepeatable(keyframes { durationMillis = 3800; 1f at 3500; 0.1f at 3620; 1f at 3760 }),
+            label = "blink"
+        )
+        val look by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Reverse), label = "look")
+        Canvas(modifier.size(size)) {
+            drawJarvisBot(Offset(this.size.width / 2, this.size.height / 2), this.size.minDimension, color, eyeOpen = blink, lookX = look * 0.6f, visor = visor)
+        }
+        return
+    }
+    val mood = if (animated) HakimiMood.THINKING else HakimiMood.BANNER
+    val painter = rememberHakimiPainter(mood)
     val scaleVal = if (animated) {
         val t = rememberInfiniteTransition(label = "bot")
         val pulse by t.animateFloat(0.95f, 1.05f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse), label = "pulse")
         pulse
     } else 1f
     Image(
-        painter = painterResource(R.drawable.jarvis_hakimi_avatar),
+        painter = painter,
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier
@@ -123,13 +145,16 @@ fun JarvisBotIcon(size: Dp, color: Color = Cyan, modifier: Modifier = Modifier, 
 /** The avatar on a round glowing badge (headers, the event card). */
 @Composable
 fun JarvisBotBadge(size: Dp, color: Color = Cyan, animated: Boolean = false) {
+    val hakimiOn by JarvisPreferences.hakimiAvatar.state.collectAsState()
     androidx.compose.foundation.layout.Box(Modifier.size(size), contentAlignment = androidx.compose.ui.Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val c = Offset(this.size.width / 2, this.size.height / 2)
             val r = this.size.minDimension / 2
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF2B1D4A), Color(0xFF120C24)), c, r), radius = r, center = c)
-            drawCircle(Color(0xFFA78BFA).copy(alpha = 0.7f), radius = r * 0.94f, center = c, style = Stroke(width = r * 0.07f))
+            val bg = if (hakimiOn) listOf(Color(0xFF2B1D4A), Color(0xFF120C24)) else listOf(Color(0xFF16233A), Color(0xFF0A0F1C))
+            val ring = if (hakimiOn) Color(0xFFA78BFA).copy(alpha = 0.7f) else color.copy(alpha = 0.55f)
+            drawCircle(Brush.radialGradient(bg, c, r), radius = r, center = c)
+            drawCircle(ring, radius = r * 0.94f, center = c, style = Stroke(width = r * 0.07f))
         }
-        JarvisBotIcon(size * 0.86f, color, Modifier, animated)
+        JarvisBotIcon(if (hakimiOn) size * 0.86f else size * 0.74f, color, Modifier, animated)
     }
 }
