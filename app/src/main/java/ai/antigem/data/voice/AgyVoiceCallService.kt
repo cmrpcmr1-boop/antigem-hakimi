@@ -110,7 +110,7 @@ class AgyVoiceCallService : Service() {
             }
         }
         val b = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_jarvis_mic)
+            .setSmallIcon(ai.antigem.R.drawable.ic_hakimi_notif)
             .setContentTitle(L.voice.agyVoiceCallService.titleVoiceCall(st.title.ifBlank { "Antigravity" }))
             .setContentText(text)
             .setOngoing(true)

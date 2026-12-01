@@ -105,7 +105,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(ai.antigem.R.drawable.ic_hakimi_notif)
             .setContentTitle(L.updater.updateCheckWorker.updateAvailableVVersionname(info.versionName))
             .setContentText(info.changelog.firstOrNull() ?: L.updater.updateCheckWorker.tapToUpdateAntigem)
             .setStyle(NotificationCompat.BigTextStyle().bigText(info.changelog.joinToString("\n") { "• $it" }))

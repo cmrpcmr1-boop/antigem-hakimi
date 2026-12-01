@@ -738,7 +738,7 @@ object AdbConnectManager {
             else -> L.adb.connectManager.waitingForPairingCode to L.adb.connectManager.openWirelessDebuggingPairDeviceWith
         }
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(ai.antigem.R.drawable.ic_hakimi_notif)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -782,7 +782,7 @@ object AdbConnectManager {
         notificationManager().notify(
             RESULT_NOTIFICATION_ID,
             NotificationCompat.Builder(appContext, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(ai.antigem.R.drawable.ic_hakimi_notif)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))

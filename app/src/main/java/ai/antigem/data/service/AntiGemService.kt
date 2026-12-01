@@ -254,7 +254,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("AntiGem")
             .setContentText(notificationText)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(ai.antigem.R.drawable.ic_hakimi_notif)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setShowWhen(false)

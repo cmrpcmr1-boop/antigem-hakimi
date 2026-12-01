@@ -193,7 +193,7 @@ class JarvisService : Service() {
             PendingIntent.getService(this, code, Intent(this, JarvisService::class.java).setAction(a), flags)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), flags)
         val b = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_jarvis_mic)
+            .setSmallIcon(ai.antigem.R.drawable.ic_hakimi_notif)
             .setContentTitle(L.common.jarvis)
             .setContentText(text)
             .setOngoing(true)
