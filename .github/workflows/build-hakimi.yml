@@ -38,11 +38,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Restore Fixed Debug Keystore
-        if: ${{ secrets.HAKIMI_DEBUG_KEYSTORE_BASE64 != '' }}
+        env:
+          HAKIMI_KS: ${{ secrets.HAKIMI_DEBUG_KEYSTORE_BASE64 }}
         run: |
-          mkdir -p ~/.android
-          echo "${{ secrets.HAKIMI_DEBUG_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore
-          ls -lh ~/.android/debug.keystore
+          if [ -n "$HAKIMI_KS" ]; then
+            mkdir -p ~/.android
+            echo "$HAKIMI_KS" | base64 -d > ~/.android/debug.keystore
+            ls -lh ~/.android/debug.keystore
+          fi
 
       - name: Build Hakimi Coexist Debug APK (ai.antidev)
         run: |
