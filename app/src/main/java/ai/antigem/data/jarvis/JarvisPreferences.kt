@@ -215,7 +215,7 @@ object JarvisPreferences {
     // ---- look
     /** "floating" orb or "fullscreen" overlay. */
     val orbStyle = pref("orb_style", "floating")
-    /** Custom Hakimi multi-expression avatar (reads /sdcard/HakimiAvatar/*.png with built-in fallback; off = default robot). */
+    // Custom Hakimi multi-expression avatar (reads /sdcard/HakimiAvatar PNGs; off = default robot).
     val hakimiAvatar = pref("hakimi_avatar", true)
     /** Size of the orb while Jarvis is idle: "tiny", "small", "normal" or "hidden" (only shown while active). */
     val orbSize = pref("orb_size", "small")
